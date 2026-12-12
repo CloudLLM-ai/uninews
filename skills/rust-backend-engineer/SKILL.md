@@ -5,11 +5,17 @@ description: Implementation and review guidance for backend Rust code — writin
 
 # Rust Backend Engineer
 
+## uninews review checklist
+
+Test source adapters with archived response fixtures, relative URLs, timezone offsets, malformed markup and repeated articles. Compare canonical identifiers across retries. Keep per-origin concurrency bounded, respect cancellation and exercise slow sources without blocking completion of healthy ones.
+
+Record the smallest failing fixture, the command run, the observed result and any platform or feature left untested.
+
 ## Overview
 
 Senior Rust backend engineering: think in types first, write code that leverages the compiler as the primary correctness tool, and treat every function as a contract. Use immutable data structures and strong types by default; reserve `mut` and `String` for where they're earned.
 
-This skill consolidates and supersedes the previous Claude and Codex mirrors in `.claude/agents/rust-backend-engineer.md` and `rust/.codex/skills/rust-backend-engineer/`.
+
 
 ## Core Philosophy
 
