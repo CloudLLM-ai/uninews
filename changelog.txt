@@ -1,3 +1,12 @@
+ 0.48.8 DEC/15/2026
+  - deps: update cloudllm from 0.16.1 to 0.17.0.
+  - security: update cookie from 0.18.2 to 0.18.4 in Cargo.lock
+    to address CVE-2026-140014 (Dependabot #32).
+  - security: update curve25519-dalek, quinn-proto, quinn-udp,
+    rustls-webpki, url, webpki-root-certs, webpki-roots and rustix
+    to address RustSec advisories. Replace yanked versions of chacha20,
+    clipboard-win and pin-project-lite.
+
  0.48.7 NOV/13/2026
   - fix(x): long X posts (over 280 characters) were scraped cut at ~280
     characters plus a "show more" t.co link: the X API v2 only returns the
