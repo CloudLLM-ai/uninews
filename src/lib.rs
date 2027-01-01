@@ -76,7 +76,7 @@
 //! For non-X URLs, scraping proceeds through an ordered fallback chain —
 //! each stage is only attempted when the previous one fails:
 //!
-//! 1. **Plain HTTP** ([`web`](mod@web) pipeline): a single reqwest fetch,
+//! 1. **Plain HTTP** (`web` pipeline): a single reqwest fetch,
 //!    HTML cleaning, and metadata extraction.
 //! 2. **Playwright Chromium** (headless, via `playwright-rs`): attempted
 //!    when the plain fetch trips bot-protection heuristics (challenge

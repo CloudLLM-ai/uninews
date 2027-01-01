@@ -242,7 +242,7 @@ fn build_uninews_llm_client() -> Result<Arc<dyn ClientWrapper>, String> {
     }
 }
 
-/// Introspect the active CloudLLM client built by [`build_uninews_llm_client`].
+/// Introspect the active CloudLLM client built by `build_uninews_llm_client`.
 ///
 /// This re-exports `cloudllm::LLMClientInfo` so callers can uniformly ask any
 /// `Arc<dyn ClientWrapper>` for its provider slug, model name, and configured

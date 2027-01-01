@@ -11,10 +11,10 @@
 //!
 //! The fallback is **enabled by default**; set `UNINEWS_ARCHIVE_FALLBACK=0`
 //! (or `false`/`no`/`off`) to disable it. Every step is reported through
-//! [`ScrapeEvent::ArchiveFallbackStarted`],
-//! [`ScrapeEvent::ArchiveSnapshotFound`],
-//! [`ScrapeEvent::ArchiveSnapshotNotFound`], and
-//! [`ScrapeEvent::ArchiveLookupFailed`].
+//! [`crate::ScrapeEvent::ArchiveFallbackStarted`],
+//! [`crate::ScrapeEvent::ArchiveSnapshotFound`],
+//! [`crate::ScrapeEvent::ArchiveSnapshotNotFound`], and
+//! [`crate::ScrapeEvent::ArchiveLookupFailed`].
 
 use std::env;
 

@@ -8,7 +8,7 @@
 //! - **X Articles** embedded in the v2 tweet payload when available,
 //!   otherwise via X's web GraphQL `TweetResultByRestId` endpoint using a
 //!   guest token, with a final HTML/headless-Chrome fallback for guest-wall
-//!   cases (handled by [`crate::web`]).
+//!   cases (handled by `crate::web`).
 //! - **Link-only posts** are followed to the external article, which is then
 //!   scraped like any other web URL.
 

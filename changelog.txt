@@ -4,6 +4,8 @@
     estimates, the tool iteration cap holds inside native batches).
   - deps: refresh Cargo.lock to the newest semver-compatible versions
     (206 crates, among them tokio, reqwest, rustls, aws-lc-rs and brotli).
+  - docs: fix seven broken intra-doc links, so `cargo doc` builds with
+    warnings denied.
 
  0.48.8 DEC/15/2026
   - deps: update cloudllm from 0.16.1 to 0.17.0.
