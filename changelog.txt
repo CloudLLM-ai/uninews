@@ -1,4 +1,4 @@
- 0.48.9 UNRELEASED
+ 0.48.9 JAN/01/2027
   - deps: update cloudllm from 0.17.0 to 0.17.1 (session history trimming
     keeps the newest message group, tool calls count toward token
     estimates, the tool iteration cap holds inside native batches).
