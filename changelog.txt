@@ -1,3 +1,8 @@
+ 0.48.9 UNRELEASED
+  - deps: update cloudllm from 0.17.0 to 0.17.1 (session history trimming
+    keeps the newest message group, tool calls count toward token
+    estimates, the tool iteration cap holds inside native batches).
+
  0.48.8 DEC/15/2026
   - deps: update cloudllm from 0.16.1 to 0.17.0.
   - security: update cookie from 0.18.2 to 0.18.4 in Cargo.lock
