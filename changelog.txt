@@ -6,6 +6,11 @@
     (206 crates, among them tokio, reqwest, rustls, aws-lc-rs and brotli).
   - docs: fix seven broken intra-doc links, so `cargo doc` builds with
     warnings denied.
+  - fix(web): a 404, 503 or other non-2xx page with readable text was
+    returned as the article and sent to the LLM, and readable 5xx pages
+    skipped the documented fallbacks. Non-2xx responses now fail with the
+    HTTP status, and 5xx pages go through Playwright, the host hook and
+    archive.org before failing.
 
  0.48.8 DEC/15/2026
   - deps: update cloudllm from 0.16.1 to 0.17.0.

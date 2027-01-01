@@ -224,6 +224,37 @@ async fn youtube_url_hook_error_falls_through_to_normal_chain() {
     );
 }
 
+/// A readable server error must yield to the host's rendered article.
+#[tokio::test]
+async fn readable_503_uses_hook_rendered_dom() {
+    let _lock = TEST_LOCK.lock().await;
+    let _playwright = EnvVarGuard::set(UNINEWS_PLAYWRIGHT_ENV, "0");
+    let _archive = EnvVarGuard::set(UNINEWS_ARCHIVE_FALLBACK_ENV, "0");
+    let _llm = EnvVarGuard::set("UNINEWS_LLM_CLIENT", "definitely-not-a-provider");
+    let server = spawn_one_shot_server("503 Service Unavailable", &article_body("OUTAGE"));
+    let _hook = HookGuard::install(Arc::new(|_| {
+        Box::pin(async { Ok(ContentFallback::RenderedDom(article_body("RECOVERED"))) })
+    }));
+
+    let post = universal_scrape(&server, "english", None).await;
+    assert!(post.content.contains("RECOVERED"), "error: {}", post.error);
+    assert!(!post.content.contains("OUTAGE"));
+}
+
+/// A readable 404 stops before the host hook and the bogus LLM provider.
+#[tokio::test]
+async fn readable_404_returns_http_error_without_fallback() {
+    let _lock = TEST_LOCK.lock().await;
+    let _playwright = EnvVarGuard::set(UNINEWS_PLAYWRIGHT_ENV, "0");
+    let _archive = EnvVarGuard::set(UNINEWS_ARCHIVE_FALLBACK_ENV, "0");
+    let _llm = EnvVarGuard::set("UNINEWS_LLM_CLIENT", "definitely-not-a-provider");
+    let server = spawn_one_shot_server("404 Not Found", &article_body("MISSING"));
+    let _hook = HookGuard::install(Arc::new(|_| panic!("unexpected fallback for 404")));
+
+    let post = universal_scrape(&server, "english", None).await;
+    assert!(post.error.contains("HTTP 404"), "error: {}", post.error);
+}
+
 // ── Wall consultation (after Playwright, before archive.org) ─────────────────
 
 /// Bot wall + Playwright disabled + hook returning a rendered DOM → the

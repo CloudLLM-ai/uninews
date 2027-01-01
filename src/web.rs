@@ -227,14 +227,16 @@ async fn fetch_and_parse(url: &str, title_override: Option<&str>) -> RawFetch {
 
     let mut scraped_post = parse_scraped_post_from_html(&response_url, &body_text, title_override);
 
-    // A challenge interstitial can still yield *some* extractable text; do
-    // not mistake that for real article content. The override must happen
-    // BEFORE the extraction event so a walled page that yielded junk text
-    // reports ContentExtractionFailed, not a misleading ContentExtracted.
-    if bot_protected && scraped_post.error.is_empty() {
-        scraped_post.error =
-            "The page appears to be behind a bot-protection wall (e.g. a Cloudflare challenge)."
-                .to_string();
+    // Challenges and HTTP error pages can yield readable text. Reject them
+    // before reporting extraction success, preserving any parser error.
+    if scraped_post.error.is_empty() {
+        if bot_protected {
+            scraped_post.error =
+                "The page appears to be behind a bot-protection wall (e.g. a Cloudflare challenge)."
+                    .to_string();
+        } else if !status_success {
+            scraped_post.error = format!("Failed to fetch URL: HTTP {response_status}");
+        }
     }
 
     if scraped_post.error.is_empty() {

@@ -91,12 +91,13 @@ async fn bounded_body_reader_caps_oversize_and_accepts_under_cap() {
         post.error
     );
 
-    // Scenario 2: under the cap -> any error EXCEPT the size-limit one.
+    // Scenario 2: under the cap -> HTTP error before the LLM stage.
     let url = spawn_body_server("500 Internal Server Error", 1024);
     let post = universal_scrape(&url, "english", None).await;
     assert!(
-        !post.error.is_empty(),
-        "a 500 with unparseable body must surface an error"
+        post.error.contains("HTTP 500"),
+        "expected HTTP 500, got: {}",
+        post.error
     );
     assert!(
         !post.error.contains("MiB limit"),

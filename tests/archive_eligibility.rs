@@ -81,9 +81,7 @@ fn closed_port_url() -> String {
     format!("http://{}/unreachable", addr)
 }
 
-/// Spawn a loopback HTTP server that answers one request with a 500 and an
-/// empty body (which the extractor rejects with "Could not extract
-/// meaningful content"), then return its URL.
+/// Serve a 500 whose readable HTML would otherwise pass extraction.
 fn spawn_500_server() -> String {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback server");
     let addr = listener.local_addr().expect("local addr");
@@ -91,8 +89,11 @@ fn spawn_500_server() -> String {
         let (mut stream, _) = listener.accept().expect("accept");
         let mut request = [0u8; 1024];
         let _ = stream.read(&mut request);
-        let response =
-            "HTTP/1.1 500 Internal Server Error\r\nContent-Type: text/html\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+        let body = "<html><body><article><p>Our service is temporarily unavailable. Please try again later.</p></article></body></html>";
+        let response = format!(
+            "HTTP/1.1 500 Internal Server Error\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
         let _ = stream.write_all(response.as_bytes());
         let _ = stream.flush();
     });
@@ -149,8 +150,9 @@ async fn archive_eligibility_covers_network_failure_and_server_error_arms() {
     let url = spawn_500_server();
     let post = universal_scrape(&url, "english", None).await;
     assert!(
-        !post.error.is_empty(),
-        "a 500 with an empty (unextractable) body must surface an error"
+        post.error.contains("HTTP 500"),
+        "expected HTTP 500, got: {}",
+        post.error
     );
     {
         let recorded = events.lock().unwrap();
