@@ -487,6 +487,15 @@ async fn try_host_content_fallback(url: &str, title_override: Option<&str>) -> O
     }
 }
 
+/// Keep a successful plain extraction unless the fallback adds more content.
+fn prefer_fallback_if_better(plain: Post, fallback: Post) -> Post {
+    if !plain.error.is_empty() || fallback.content.len() > plain.content.len() {
+        fallback
+    } else {
+        plain
+    }
+}
+
 /// Fetch `url` and parse the HTML body into a [`Post`], without any LLM
 /// conversion.
 ///
@@ -571,7 +580,7 @@ async fn scrape_web_url_raw_with_title_override(url: &str, title_override: Optio
         if let Some(rendered) =
             try_playwright_fallback(url, title_override, &post_after_playwright.error).await
         {
-            return rendered;
+            return prefer_fallback_if_better(post_after_playwright, rendered);
         }
         // Annotate so the final error chain shows Playwright was attempted.
         // A thin-shell page whose plain extraction SUCCEEDED keeps its
@@ -592,7 +601,7 @@ async fn scrape_web_url_raw_with_title_override(url: &str, title_override: Optio
         // already had its chance.)
         if !hook_first {
             if let Some(fallback_post) = try_host_content_fallback(url, title_override).await {
-                return fallback_post;
+                return prefer_fallback_if_better(post_after_playwright, fallback_post);
             }
         }
     }

@@ -11,6 +11,8 @@
     skipped the documented fallbacks. Non-2xx responses now fail with the
     HTTP status, and 5xx pages go through Playwright, the host hook and
     archive.org before failing.
+  - fix(web): keep a short article from the plain fetch unless Playwright
+    or the host hook extracts longer content.
 
  0.48.8 DEC/15/2026
   - deps: update cloudllm from 0.16.1 to 0.17.0.

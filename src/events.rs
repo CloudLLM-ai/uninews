@@ -95,6 +95,11 @@ pub enum ScrapeEvent {
         error: String,
     },
     /// Article content was successfully extracted from the HTML.
+    ///
+    /// It can be reported more than once for one scrape: once for the plain
+    /// fetch and again for a fallback. When the plain extraction succeeded
+    /// and is at least as long, the fallback's content is discarded, so the
+    /// last `ContentExtracted` is not necessarily the returned content.
     ContentExtracted {
         /// The page URL the content was extracted from.
         url: String,
@@ -122,7 +127,9 @@ pub enum ScrapeEvent {
         url: String,
     },
     /// Playwright produced a usable DOM that the HTML extractor accepted as
-    /// real article content (not still a challenge interstitial).
+    /// real article content (not still a challenge interstitial). Its content
+    /// is still discarded if the plain extraction succeeded and is at least
+    /// as long.
     PlaywrightFallbackSucceeded {
         /// The page URL that was rendered.
         url: String,

@@ -103,10 +103,15 @@ const CF_WALL_BODY: &str = "<!DOCTYPE html><html><head><title>Attention Required
 /// not trip the thin-content trigger (which would legitimately consult
 /// the hook).
 fn article_body(marker: &str) -> String {
+    article_with_repetitions(marker, 800)
+}
+
+/// Vary the article length with the same template.
+fn article_with_repetitions(marker: &str, repetitions: usize) -> String {
     format!(
         "<!DOCTYPE html><html><head><title>Test Article</title></head><body><article><h1>Headline</h1><p>{}</p><p>{}</p></article></body></html>",
         marker,
-        "real article body text. ".repeat(800)
+        "real article body text. ".repeat(repetitions)
     )
 }
 
@@ -222,6 +227,33 @@ async fn youtube_url_hook_error_falls_through_to_normal_chain() {
         "hook error must not mask the pipeline's own error chain, got: {}",
         post.error
     );
+}
+
+/// A short but readable article yields only to a strictly longer rendered DOM extraction.
+#[tokio::test]
+async fn thin_article_prefers_longer_content() {
+    let _lock = TEST_LOCK.lock().await;
+    let _playwright = EnvVarGuard::set(UNINEWS_PLAYWRIGHT_ENV, "0");
+    let _archive = EnvVarGuard::set(UNINEWS_ARCHIVE_FALLBACK_ENV, "0");
+    let _llm = EnvVarGuard::set("UNINEWS_LLM_CLIENT", "definitely-not-a-provider");
+
+    for (repetitions, expected) in [(30, "RELAY"), (10, "PLAIN"), (20, "PLAIN")] {
+        let server = spawn_one_shot_server("200 OK", &article_with_repetitions("PLAIN", 20));
+        let _hook = HookGuard::install(Arc::new(move |_| {
+            Box::pin(async move {
+                Ok(ContentFallback::RenderedDom(article_with_repetitions(
+                    "RELAY",
+                    repetitions,
+                )))
+            })
+        }));
+        let post = universal_scrape(&server, "english", None).await;
+        assert!(
+            post.content.contains(expected),
+            "expected {expected} for {repetitions} repetitions, got {:?}",
+            post.content
+        );
+    }
 }
 
 /// A readable server error must yield to the host's rendered article.
